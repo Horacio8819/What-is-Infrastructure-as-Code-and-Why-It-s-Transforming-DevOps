@@ -44,17 +44,30 @@ IaC addresses all of these by introducing automation, consistency, and transpare
 ## Declarative vs Imperative Approaches
 
 One of the most important concepts in IaC is understanding the difference between *declarative* and *imperative* approaches.
+to illustrate our example we will deploy 5 servers (EC2 instances on AWS) to run an AMI with ID ami-0fb653ca2d3203ac1 (Ubuntu 20.04)
+
+#### Ansible (imperative approach)
+        - ec2:
+            count: 10
+            image: ami-0fb653ca2d3203ac1
+            instance_type: t2.micro
+
+#### Terraform (declarative approach)
+        resource "aws_instance" "example" {
+          count = 10
+          ami = "ami-0fb653ca2d3203ac1"
+          instance_type = "t2.micro"
+        }
 
 ### Imperative Approach
 
-The imperative approach focuses on *how* to achieve a result.
-
-You define:
+The imperative approach also called focuses on *how* to achieve a desire end result.
+You write a code that specifies:
 
 * Step-by-step instructions
 * The exact sequence of operations
 
-Example mindset:
+Idea behind:
 
 > “Create a server, then install software, then configure settings.”
 
@@ -68,6 +81,8 @@ This is similar to writing a script where each command runs in order.
 **Cons:**
 
 * Harder to maintain
+* After deploying if we update 10 Servers (count: 10), it will lead to 15 Servers, therefore one need always to remenber what was deploy before.
+* knowing the full history of every change that has ever happened is harder and therefore also limit core reusability
 * Not idempotent by default (running twice may break things)
 * More prone to errors
 
@@ -90,6 +105,7 @@ The system then figures out how to achieve that state.
 **Pros:**
 
 * Cleaner and more concise
+* By updating the servers to 10, just 5 will be created, so terraform figure the end of state
 * Idempotent (safe to run multiple times)
 * Easier to maintain and scale
 
